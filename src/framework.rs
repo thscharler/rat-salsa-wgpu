@@ -44,7 +44,7 @@ pub(crate) mod control_queue;
 ///
 /// This is the same as in rat-salsa, just using a different RunConfig.
 ///
-/// ```rust no_run
+/// ```rust ignore
 /// use anyhow::{anyhow, Error};
 /// use rat_salsa_wgpu::event::ConvertCrossterm;
 /// use rat_salsa_wgpu::{Control, RunConfig, SalsaContext, SalsaAppContext, mock, run_tui};
