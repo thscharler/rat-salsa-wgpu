@@ -3,7 +3,7 @@ use crate::glyphs::{Glyphs, GlyphsState};
 use crate::uni_blocks_data::BLOCKS;
 use anyhow::Error;
 use log::{debug, error};
-use rat_event::{HandleEvent, Outcome, Popup, Regular, ct_event, event_flow};
+use rat_event::{HandleEvent, Outcome, Regular, ct_event, event_flow};
 use rat_focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_salsa_wgpu::event::CompositeWindowEvent;
 use rat_salsa_wgpu::event::{QuitEvent, RenderedEvent};
@@ -519,13 +519,13 @@ pub fn event(
             _ => {}
         }
 
-        event_flow!(match state.fonts.handle(event, Popup) {
+        event_flow!(match state.fonts.handle(event, Regular) {
             ChoiceOutcome::Value => {
                 change_font_family(state, ctx)?
             }
             r => r.into(),
         });
-        event_flow!(state.blocks.handle(event, Popup));
+        event_flow!(state.blocks.handle(event, Regular));
 
         event_flow!(match state.font_size.handle(event, Regular) {
             SliderOutcome::Value => {
