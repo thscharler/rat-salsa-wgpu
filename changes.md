@@ -1,3 +1,8 @@
+# 1.0.8
+
+* fix: polling panicked when receiving an error from some
+  Poll instead of forwarding the error. This broke further polling.
+
 # 1.0.7
 
 * fix: dependencies
@@ -11,15 +16,15 @@
 # 1.0.5
 
 * refactor: remove Control::Blink. Can replace this with
-a builtin timer in winit. Make Control exactly the same as
-in rat-salsa. 
+  a builtin timer in winit. Make Control exactly the same as
+  in rat-salsa.
 
 * feat: add RunConfig::blink(Duration) for the timer.
 
 # 1.0.4
 
 * fix: RedrawRequested event needs a Terminal::clear() for
-correct redraw on linux.
+  correct redraw on linux.
 * use WgpuBuilder sync build functions.
 
 # 1.0.3
