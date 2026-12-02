@@ -1064,8 +1064,8 @@ where
             for p in poll.iter_mut() {
                 match p.poll() {
                     Ok(true) => {
-                        let event = p.read().expect("poll fine");
-                        if event_loop.send_event(Ok(event)).is_err() {
+                        let event = p.read();
+                        if event_loop.send_event(event).is_err() {
                             break 'l;
                         }
                         // Shorter sleep immediately after an event.
