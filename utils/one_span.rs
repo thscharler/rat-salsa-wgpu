@@ -56,8 +56,7 @@ pub fn main() -> Result<(), Error> {
             .window_size(600, 80)
             .font_family(FONT)
             .font_size(22)
-            .cursor_color(Color::Red)
-         ,
+            .cursor_color(Color::Red),
     )?;
 
     Ok(())

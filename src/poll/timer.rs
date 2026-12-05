@@ -1,6 +1,6 @@
+use crate::Control;
 use crate::poll::PollEvents;
 use crate::timer::{TimeOut, Timers};
-use crate::Control;
 use std::any::Any;
 use std::sync::Arc;
 use std::time::Duration;

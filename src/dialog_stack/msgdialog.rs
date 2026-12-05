@@ -1,5 +1,5 @@
 use crate::{Control, SalsaContext};
-use rat_event::{try_flow, Dialog, HandleEvent, Outcome};
+use rat_event::{Dialog, HandleEvent, Outcome, try_flow};
 use rat_widget::layout::LayoutOuter;
 use rat_widget::msgdialog::{MsgDialog, MsgDialogState, MsgDialogStyle};
 use ratatui_core::buffer::Buffer;
