@@ -327,8 +327,8 @@ pub fn render(
                 Span::from("no event")
             }
             .style(status_color_0),
-            Span::from(" "),
         )
+        .end(Span::from(" "))
         .render(status_area, buf);
 
     Ok(())
