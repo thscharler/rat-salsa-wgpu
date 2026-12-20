@@ -1,3 +1,7 @@
+# 1.1.0
+
+* fix: update dependencies.
+
 # 1.0.8
 
 * fix: polling panicked when receiving an error from some
