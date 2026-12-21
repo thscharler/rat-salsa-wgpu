@@ -1,6 +1,6 @@
 [package]
 name = "rat-salsa-wgpu"
-version = "1.1.0"
+version = "2.0.0"
 authors = ["thscharler <thscharler@gmail.com>"]
 edition = "2024"
 description = "ratatui + wgpu + winit event-loop and widgets"
@@ -28,10 +28,8 @@ default = []
 
 # Async support.
 async = ["dep:tokio"]
-# Add support for dialog windows.
-dialog = ["try_as_traits"]
 # Add some support for rat-widget::FileDialog and rat-widget::MsgDialog
-dialog_widgets = ["dialog", "rat-widget"]
+dialog_widgets = ["rat-widget"]
 # Resize the font with ctrl+mouse wheel
 font_resize = []
 
@@ -45,17 +43,20 @@ fallback_symbol_font = ["rat-wgpu/fallback_symbol_font"]
 
 [dependencies]
 crossbeam = "0.8"
-crossterm = { version = "0.29" }
 fontdb = "0.24"
 log = "0.4"
+tokio = { version = "1.42", features = ["rt", "rt-multi-thread", "sync", "time"], optional = true }
+try_as_traits = "0.1"
+winit = "0.30"
+
+ratatui-core = { version = "0.1" }
+ratatui-crossterm = { version = "0.1" }
+
 rat-event = { version = "3.0" }
 rat-focus = { version = "3.0" }
 rat-wgpu = { version = "1.0", features = ["winit-event"] }
 rat-widget = { version = "4.0", optional = true, features = ["user_directories"] }
-ratatui-core = { version = "0.1" }
-tokio = { version = "1.42", features = ["rt", "rt-multi-thread", "sync", "time"], optional = true }
-try_as_traits = { version = "0.1", optional = true }
-winit = "0.30"
+
 
 [dev-dependencies]
 anyhow = "1.0"
@@ -65,8 +66,8 @@ dirs = "7.0"
 fern = "0.7"
 image = "0.25"
 rand = "0.10"
-rat-theme4 = { version = "4.5" }
-rat-widget = { version = "3.3", features = ["user_directories", "cli-clipboard"] }
+rat-theme4 = { version = "5" }
+rat-widget = { version = "4.0", features = ["user_directories", "cli-clipboard"] }
 ratatui-widgets = { version = "0.3" }
 regex-cursor = "0.1.5"
 ropey = "1.6"

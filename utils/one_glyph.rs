@@ -110,7 +110,7 @@ pub struct Config {}
 pub enum AppEvent {
     NoOp,
     Event(CompositeWindowEvent),
-    CtEvent(crossterm::event::Event),
+    CtEvent(ratatui_crossterm::crossterm::event::Event),
     TimeOut(TimeOut),
     Quit,
     Rendered,

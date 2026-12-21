@@ -10,6 +10,7 @@ use crossbeam::channel::{SendError, Sender};
 use rat_event::{ConsumedEvent, HandleEvent, Outcome, Regular};
 use rat_focus::Focus;
 use ratatui_core::terminal::Terminal;
+use std::any::Any;
 use std::cell::{Cell, Ref, RefCell, RefMut};
 use std::fmt::{Debug, Formatter};
 use std::rc::Rc;
@@ -37,10 +38,8 @@ pub use control::Control;
 pub use framework::run_tui;
 pub use run_config::{RunConfig, TermInit};
 
-#[cfg(feature = "dialog")]
 pub mod dialog_stack;
-#[cfg(feature = "dialog")]
-pub use try_as_traits::{TryAsMut, TryAsRef, TypedContainer};
+pub use try_as_traits::TryAsRef;
 /// Event types.
 pub mod event;
 /// Provides dummy implementations for some functions.
@@ -373,6 +372,20 @@ where
         r
     }
 
+    /// Access the dialog stack.
+    #[inline]
+    fn dialogs(&mut self) -> dialog_stack::DialogStack<Event, Self, Error>
+    where
+        Self: Sized + 'static,
+    {
+        let d = self
+            .salsa_ctx()
+            .dialogs
+            .downcast_ref::<dialog_stack::DialogStack<Event, Self, Error>>();
+        let r = d.expect("dialogs").clone();
+        r
+    }
+
     /// Access the terminal.
     #[inline]
     fn terminal(&self) -> Rc<RefCell<Terminal<WgpuBackend<'static>>>> {
@@ -544,6 +557,8 @@ where
     Event: 'static,
     Error: 'static,
 {
+    /// Dialog stack
+    pub(crate) dialogs: Box<dyn Any>,
     /// Can be set to hold a Focus, if needed.
     pub(crate) focus: RefCell<Option<Focus>>,
     /// Last frame count rendered.
@@ -624,6 +639,7 @@ where
 {
     fn default() -> Self {
         Self {
+            dialogs: Box::new(()),
             focus: Default::default(),
             count: Default::default(),
             cursor: Default::default(),

@@ -1,4 +1,5 @@
 use crate::_private::NonExhaustive;
+use crate::dialog_stack::DialogStack;
 use crate::framework::control_queue::ControlQueue;
 #[cfg(feature = "async")]
 use crate::poll::PollTokio;
@@ -175,7 +176,7 @@ pub fn run_tui<Global, State, Event, Error>(
     cfg: RunConfig<Event, Error>,
 ) -> Result<(), Error>
 where
-    Global: SalsaContext<Event, Error>,
+    Global: SalsaContext<Event, Error> + 'static,
     Event: 'static + Send + for<'s> TryFrom<(&'s WindowEvent, &'s WindowEventState)>,
     Error: 'static + Debug + Send + From<winit::error::EventLoopError> + From<io::Error>,
 {
@@ -400,7 +401,7 @@ where
 impl<'a, Global, State, Event, Error> ApplicationHandler<Result<Control<Event>, Error>>
     for WgpuApp<'a, Global, State, Event, Error>
 where
-    Global: SalsaContext<Event, Error>,
+    Global: SalsaContext<Event, Error> + 'static,
     Event: 'static + Send + for<'s> TryFrom<(&'s WindowEvent, &'s WindowEventState)>,
     Error: 'static + Debug + Send + From<io::Error>,
 {
@@ -466,7 +467,7 @@ fn initialize_terminal<'a, Global, State, Event, Error>(
     wgpu_app: &mut WgpuApp<'a, Global, State, Event, Error>,
     event_loop: &ActiveEventLoop,
 ) where
-    Global: SalsaContext<Event, Error>,
+    Global: SalsaContext<Event, Error> + 'static,
     Event: 'static + Send,
     Error: 'static + Debug + Send + From<io::Error>,
 {
@@ -589,6 +590,7 @@ fn initialize_terminal<'a, Global, State, Event, Error>(
     let (poll_start, poll) = create_poll(proxy, poll);
 
     global.set_salsa_ctx(SalsaAppContext {
+        dialogs: Box::new(DialogStack::<Event, Global, Error>::new()),
         focus: Default::default(),
         count: Default::default(),
         cursor: Default::default(),
@@ -757,7 +759,6 @@ fn process_event<'a, Global, State, Event, Error>(
                 Ok(Control::Changed) => {
                     render_tui(app);
                 }
-                #[cfg(feature = "dialog")]
                 Ok(Control::Close(a)) => {
                     // close probably demands a repaint.
                     app.global.salsa_ctx().queue.push(Ok(Control::Event(a)));

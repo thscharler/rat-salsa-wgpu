@@ -7,7 +7,7 @@ use rat_event::HandleEvent;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use std::any::{Any, TypeId};
-use std::cell::{Cell, Ref, RefCell, RefMut};
+use std::cell::{Ref, RefCell, RefMut};
 use std::fmt::{Debug, Formatter};
 use std::mem;
 use std::rc::Rc;
@@ -18,28 +18,27 @@ pub mod file_dialog;
 #[cfg(feature = "dialog_widgets")]
 pub mod msgdialog;
 
-/// Hold a stack of dialog-widgets.
+/// Hold a stack of dialog-widgets, renders and does event handling.
 ///
-/// Renders them and integrates them into event-handling.
+/// You can get the dialog-stack with
+/// [SalsaContext::dialogs()](crate::SalsaContext::dialogs). All
+/// you have to do is to integrate it in your applications rendering
+/// and event handling.
 ///
-/// __ Not builtin __
+/// Call [DialogStack::render] at the end of rendering and
+/// [DialogStack::handle] close to the start of event-handling.
 ///
-/// This feature is not built into rat-salsa.
-/// Rather you add it to your global state when needed.
-/// You need to call [render](DialogStack::render) at the end
-/// of rendering and [handle](DialogStack::handle) at the beginning
-/// of event-handling.
-///
-/// The event-handler will consume all crossterm events
-/// and block any widget interaction later in event-handling.
-/// It will pass through any application level events.
+/// If there are any dialog windows open, the event-handler will
+/// consume all crossterm-events at the end and block the rest of your
+/// application. So if you want any global hot-keys regardless
+/// of dialog status, handle them before. It will pass through
+/// any application events.
 ///
 pub struct DialogStack<Event, Context, Error> {
     core: Rc<DialogStackCore<Event, Context, Error>>,
 }
 
 struct DialogStackCore<Event, Context, Error> {
-    len: Cell<usize>,
     render: RefCell<Vec<Box<dyn Fn(Rect, &mut Buffer, &mut dyn Any, &mut Context) + 'static>>>,
     event: RefCell<
         Vec<
@@ -65,7 +64,6 @@ impl<Event, Context, Error> Default for DialogStack<Event, Context, Error> {
     fn default() -> Self {
         Self {
             core: Rc::new(DialogStackCore {
-                len: Cell::new(0),
                 render: Default::default(),
                 event: Default::default(),
                 type_id: Default::default(),
@@ -82,7 +80,6 @@ impl<Event, Context, Error> Debug for DialogStack<Event, Context, Error> {
         let type_id = self.core.type_id.borrow();
 
         f.debug_struct("DialogStackCore")
-            .field("len", &self.core.len.get())
             .field("type_id", &type_id)
             .field("is_proxy", &is_proxy)
             .finish()
@@ -91,7 +88,8 @@ impl<Event, Context, Error> Debug for DialogStack<Event, Context, Error> {
 
 impl<Event, Context, Error> DialogStack<Event, Context, Error> {
     pub fn render(self, area: Rect, buf: &mut Buffer, ctx: &mut Context) {
-        for n in 0..self.core.len.get() {
+        let len = self.len();
+        for n in 0..len {
             let Some(mut state) = self.core.state.borrow_mut()[n].take() else {
                 panic!("state is gone");
             };
@@ -114,58 +112,77 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
     }
 
     /// Push a dialog-window on the stack.
-    /// - render is called in reverse stack order, to render bottom to top.
-    /// - event is called in stack-order to handle events.
-    ///   if you don't want events to propagate to dialog-windows in the
-    ///   background, you must consume them by returning StackControl::Unchanged.
-    /// - state as Any
+    ///
+    /// __Parameters__
+    ///
+    /// * render: A closure that renders your dialog window.
+    /// In addition to the usual area, buffer and state it gets the global Context.
+    /// State is just a `dyn Any`, you have to
+    /// `let state = state.downcast_mut::<MyType>().expect("fine");`
+    /// to get your state type.
+    ///
+    /// Rendering is done in reverse stack order bottom to top, no special concerns.
+    ///
+    /// * event: Does the event handling.
+    ///
+    /// It is called with your application event-type, state and context.
+    /// It is called in order top to bottom for every dialog window.
+    /// If you want to prevent other dialog windows to get events,
+    /// return with Control::Unchanged to indicate you consumed every event.
+    ///
+    /// * state: The state for your dialog window.
+    ///
     pub fn push(
         &self,
         render: impl Fn(Rect, &mut Buffer, &mut dyn Any, &'_ mut Context) + 'static,
         event: impl Fn(&Event, &mut dyn Any, &'_ mut Context) -> Result<Control<Event>, Error> + 'static,
         state: impl Any,
     ) {
-        self.core.len.update(|v| v + 1);
-        self.core.type_id.borrow_mut().push(state.type_id());
+        let type_id = state.type_id();
         self.core.state.borrow_mut().push(Some(Box::new(state)));
+        self.core.type_id.borrow_mut().push(type_id);
         self.core.event.borrow_mut().push(Box::new(event));
         self.core.render.borrow_mut().push(Box::new(render));
     }
 
     /// Pop the top dialog-window from the stack.
     ///
-    /// It will return None if the stack is empty.
+    /// __Return__
+    ///
+    /// It will return None if the stack is empty, the state struct
+    /// otherwise.
     ///
     /// __Panic__
     ///
-    /// This function is partially reentrant. When called during
-    /// rendering/event-handling it will panic when trying to pop
-    /// your current dialog-window.
+    /// This function is partially reentrant. When called during rendering/event-handling
+    /// it will panic when trying to pop your current dialog-window.
     ///
-    /// Return [Control::Close] from event-handling instead of
-    /// calling this function.
+    /// Return [Control::Close] instead of calling this function.
     pub fn pop(&self) -> Option<Box<dyn Any>> {
-        self.core.len.update(|v| v - 1);
+        if self.len() == 0 {
+            return None;
+        }
+
+        let state = self.core.state.borrow_mut().pop();
+        let Some(state) = state else {
+            return None;
+        };
         self.core.type_id.borrow_mut().pop();
         self.core.event.borrow_mut().pop();
         self.core.render.borrow_mut().pop();
-        let Some(s) = self.core.state.borrow_mut().pop() else {
-            return None;
-        };
-        if s.is_none() {
+        if state.is_none() {
             panic!("state is gone");
         }
-        s
+        state
     }
 
     /// Remove some dialog-window.
     ///
     /// __Panic__
     ///
-    /// This function is not reentrant. It will panic when called
-    /// during rendering or event-handling of any dialog-window.
-    /// Return [Control::Close] from event-handling instead of
-    /// calling this function.
+    /// This function is not reentrant. It will panic when called during
+    /// rendering or event-handling of any dialog-window.
+    /// Return [Control::Close] instead of calling this function.
     ///
     /// Panics when out-of-bounds.
     pub fn remove(&self, n: usize) -> Box<dyn Any> {
@@ -175,11 +192,9 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
             }
         }
 
-        self.core.len.update(|v| v - 1);
         self.core.type_id.borrow_mut().remove(n);
         _ = self.core.event.borrow_mut().remove(n);
         _ = self.core.render.borrow_mut().remove(n);
-
         self.core
             .state
             .borrow_mut()
@@ -194,7 +209,7 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
 
     /// Number of dialog-windows.
     pub fn len(&self) -> usize {
-        self.core.len.get()
+        self.core.state.borrow().len()
     }
 
     /// Typecheck the state.
@@ -204,11 +219,11 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
 
     /// Get a mutable reference to the state at index n.
     ///
-    /// Panic
+    /// __Panic__
     ///
     /// Panics when out-of-bounds.
     ///
-    /// Fails
+    /// __Fails__
     ///
     /// Fails when recursively accessing the same state. Accessing a
     /// *different* window-state is fine.
@@ -233,11 +248,11 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
 
     /// Get a reference to the state at index n.
     ///
-    /// Panic
+    /// __Panic__
     ///
     /// Panics when out-of-bounds.
     ///
-    /// Fails
+    /// __Fails__
     ///
     /// Fails when recursively accessing the same state. Accessing a
     /// *different* window-state is fine.
@@ -273,12 +288,13 @@ impl<Event, Context, Error> DialogStack<Event, Context, Error> {
 impl<Event, Context, Error> HandleEvent<Event, &mut Context, Result<Control<Event>, Error>>
     for DialogStack<Event, Context, Error>
 where
-    Event: TryAsRef<crossterm::event::Event>,
+    Event: TryAsRef<ratatui_crossterm::crossterm::event::Event>,
     Error: 'static,
     Event: 'static,
 {
     fn handle(&mut self, event: &Event, ctx: &mut Context) -> Result<Control<Event>, Error> {
-        for n in (0..self.core.len.get()).rev() {
+        let len = self.len();
+        for n in (0..len).rev() {
             let Some(mut state) = self.core.state.borrow_mut()[n].take() else {
                 panic!("state is gone");
             };
@@ -318,7 +334,7 @@ where
             }
 
             // Block all crossterm events.
-            let event: Option<&crossterm::event::Event> = event.try_as_ref();
+            let event: Option<&ratatui_crossterm::crossterm::event::Event> = event.try_as_ref();
             if event.is_some() {
                 return Ok(Control::Unchanged);
             }
@@ -339,7 +355,7 @@ pub fn handle_dialog_stack<Event, Context, Error>(
     ctx: &mut Context,
 ) -> Result<Control<Event>, Error>
 where
-    Event: TryAsRef<crossterm::event::Event>,
+    Event: TryAsRef<ratatui_crossterm::crossterm::event::Event>,
     Error: 'static,
     Event: 'static,
 {

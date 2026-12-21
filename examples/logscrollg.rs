@@ -3,7 +3,6 @@
 
 use anyhow::{Error, anyhow};
 use configparser::ini::Ini;
-use crossterm::event::Event;
 use dirs::config_dir;
 use log::{debug, warn};
 use rat_salsa_wgpu::event::QuitEvent;
@@ -24,6 +23,7 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Constraint, Layout, Rect};
 use ratatui_core::style::Style;
 use ratatui_core::widgets::StatefulWidget;
+use ratatui_crossterm::crossterm::event::Event;
 use ropey::Rope;
 use std::cell::RefCell;
 use std::env::args;

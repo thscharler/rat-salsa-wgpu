@@ -8,7 +8,16 @@ use ratatui_core::widgets::StatefulWidget;
 use std::any::Any;
 use try_as_traits::TryAsRef;
 
-/// Create a render-fn for MsgDialog to be used with DialogStack.
+/// Create a rendering function for a MsgDialog you can use with
+/// [DialogStack](crate::dialog_stack::DialogStack).
+///
+/// __Parameters__
+///
+/// * layout: a LayoutOuter to define the placement and size of
+/// the MsgDialog.
+///
+/// * style: the styling.
+///
 #[allow(unused_variables)]
 pub fn msg_dialog_render<Event, Error, Context: SalsaContext<Event, Error>>(
     layout: LayoutOuter,
@@ -30,13 +39,19 @@ where
     }
 }
 
-/// Create an event-fn for MsgDialog to be used with DialogStack.
+/// Create an event-handling-fn for MsgDialog you can use with
+/// [DialogStack](crate::dialog_stack::DialogStack).
+///
+/// __Parameters__
+///
+/// * map: returns an event that will be sent when the dialog window closes.
+///
 #[allow(unused_variables)]
 pub fn msg_dialog_event<Event, Error, Context: SalsaContext<Event, Error>>(
     map: impl Fn() -> Event,
 ) -> impl Fn(&Event, &mut dyn Any, &mut Context) -> Result<Control<Event>, Error>
 where
-    Event: TryAsRef<crossterm::event::Event> + 'static,
+    Event: TryAsRef<ratatui_crossterm::crossterm::event::Event> + 'static,
     Error: 'static,
 {
     move |event: &Event, state: &mut dyn Any, ctx: &mut Context| -> Result<Control<Event>, Error> {

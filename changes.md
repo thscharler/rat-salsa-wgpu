@@ -1,3 +1,15 @@
+# 2.0.0
+
+* sync with rat-salsa.
+
+* break: Remove the `dialog` feature and make the DialogStack
+  a base feature of rat-salsa. I leave the `dialog_widgets` feature
+  as it is.
+
+* feat: add SalsaContext::dialogs(). The dialog stack is now
+  fully integrated, and all that is left is to call it during
+  render and event-handling.
+
 # 1.1.0
 
 * fix: update dependencies.

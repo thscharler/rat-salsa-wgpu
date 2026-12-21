@@ -105,7 +105,7 @@ pub struct Config {}
 pub enum AppEvent {
     NoOp,
     Event(CompositeWindowEvent),
-    CtEvent(crossterm::event::Event),
+    CtEvent(ratatui_crossterm::crossterm::event::Event),
     TimeOut(TimeOut),
     Quit,
     Rendered,
@@ -122,8 +122,8 @@ impl TryFrom<(&WindowEvent, &WindowEventState)> for AppEvent {
     }
 }
 
-impl From<crossterm::event::Event> for AppEvent {
-    fn from(value: crossterm::event::Event) -> Self {
+impl From<ratatui_crossterm::crossterm::event::Event> for AppEvent {
+    fn from(value: ratatui_crossterm::crossterm::event::Event) -> Self {
         AppEvent::CtEvent(value)
     }
 }

@@ -25,7 +25,7 @@ fn main() -> Result<(), Error> {
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum UltraEvent {
-    Event(crossterm::event::Event),
+    Event(ratatui_crossterm::crossterm::event::Event),
 }
 
 impl TryFrom<(&WindowEvent, &WindowEventState)> for UltraEvent {

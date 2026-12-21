@@ -2,7 +2,6 @@
 
 use crate::themes::Themes;
 use anyhow::Error;
-use crossterm::event::Event;
 use rat_focus::FocusBuilder;
 use rat_salsa_wgpu::poll::{PollTasks, PollTimers};
 use rat_salsa_wgpu::timer::TimeOut;
@@ -16,6 +15,7 @@ use rat_widget::statusline::{StatusLine, StatusLineState};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Constraint, Direction, Layout, Rect};
 use ratatui_core::widgets::StatefulWidget;
+use ratatui_crossterm::crossterm::event::Event;
 use std::fmt::Debug;
 use std::fs;
 use std::path::PathBuf;

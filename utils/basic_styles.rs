@@ -1,5 +1,4 @@
 use anyhow::Error;
-use crossterm::event::MouseEventKind;
 use log::error;
 use rat_event::{HandleEvent, Regular, ct_event, event_flow};
 use rat_salsa_wgpu::event::CompositeWindowEvent;
@@ -18,6 +17,7 @@ use ratatui_core::layout::{Constraint, Layout, Rect};
 use ratatui_core::style::{Modifier, Style, Stylize};
 use ratatui_core::text::{Line, Span, Text};
 use ratatui_core::widgets::{StatefulWidget, Widget};
+use ratatui_crossterm::crossterm::event::MouseEventKind;
 use ratatui_widgets::block::Block;
 use std::fs;
 use std::path::PathBuf;
@@ -93,7 +93,7 @@ pub struct Config {}
 pub enum AppEvent {
     NoOp,
     WEvent(CompositeWindowEvent),
-    CtEvent(crossterm::event::Event),
+    CtEvent(ratatui_crossterm::crossterm::event::Event),
 }
 
 impl TryFrom<(&WindowEvent, &WindowEventState)> for AppEvent {
@@ -109,7 +109,7 @@ impl TryFrom<(&WindowEvent, &WindowEventState)> for AppEvent {
 
 #[derive(Debug, Default)]
 pub struct Minimal {
-    pub mouse_event: Option<crossterm::event::MouseEvent>,
+    pub mouse_event: Option<ratatui_crossterm::crossterm::event::MouseEvent>,
     pub font_idx: usize,
     pub tabbed: TabbedState,
     pub para: ParagraphState,
@@ -383,7 +383,7 @@ pub fn event(
 
         event_flow!(state.tabbed.handle(event, Regular));
 
-        if let crossterm::event::Event::Mouse(m) = event {
+        if let ratatui_crossterm::crossterm::event::Event::Mouse(m) = event {
             if m.kind != MouseEventKind::Moved {
                 state.mouse_event = Some(m.clone());
                 ctx.queue(Control::Changed)

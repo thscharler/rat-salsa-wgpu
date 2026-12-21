@@ -99,7 +99,7 @@ pub struct FilesConfig {}
 
 #[derive(Debug)]
 pub enum FilesEvent {
-    Event(crossterm::event::Event),
+    Event(ratatui_crossterm::crossterm::event::Event),
     Message(String),
     Status(usize, String),
     ReadDir(Relative, PathBuf, Option<OsString>),
@@ -122,8 +122,8 @@ impl TryFrom<(&WindowEvent, &WindowEventState)> for FilesEvent {
     }
 }
 
-impl From<crossterm::event::Event> for FilesEvent {
-    fn from(value: crossterm::event::Event) -> Self {
+impl From<ratatui_crossterm::crossterm::event::Event> for FilesEvent {
+    fn from(value: ratatui_crossterm::crossterm::event::Event) -> Self {
         Self::Event(value)
     }
 }
@@ -519,7 +519,7 @@ fn event(
 }
 
 fn crossterm(
-    event: &crossterm::event::Event,
+    event: &ratatui_crossterm::crossterm::event::Event,
     state: &mut Files,
     ctx: &mut GlobalState,
 ) -> Result<Control<FilesEvent>, Error> {

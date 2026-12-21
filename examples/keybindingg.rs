@@ -60,7 +60,7 @@ impl Global {
 enum AppEvent {
     NoOp,
     WEvent(CompositeWindowEvent),
-    CtEvent(crossterm::event::Event),
+    CtEvent(ratatui_crossterm::crossterm::event::Event),
 }
 
 impl TryFrom<(&WindowEvent, &WindowEventState)> for AppEvent {
@@ -74,8 +74,8 @@ impl TryFrom<(&WindowEvent, &WindowEventState)> for AppEvent {
     }
 }
 
-impl From<crossterm::event::Event> for AppEvent {
-    fn from(value: crossterm::event::Event) -> Self {
+impl From<ratatui_crossterm::crossterm::event::Event> for AppEvent {
+    fn from(value: ratatui_crossterm::crossterm::event::Event) -> Self {
         AppEvent::CtEvent(value)
     }
 }

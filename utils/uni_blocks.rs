@@ -118,7 +118,7 @@ pub struct Config {}
 pub enum AppEvent {
     NoOp,
     Event(CompositeWindowEvent),
-    CtEvent(crossterm::event::Event),
+    CtEvent(ratatui_crossterm::crossterm::event::Event),
     TimeOut(TimeOut),
     Quit,
     Rendered,
@@ -839,7 +839,6 @@ mod glyph_info {
 }
 
 mod glyphs {
-    use crossterm::event::Event;
     use log::debug;
     use rat_event::{HandleEvent, Outcome, Regular, ct_event, event_flow};
     use rat_focus::{FocusBuilder, FocusFlag, HasFocus};
@@ -850,6 +849,7 @@ mod glyphs {
     use ratatui_core::style::Style;
     use ratatui_core::text::Span;
     use ratatui_core::widgets::{StatefulWidget, Widget};
+    use ratatui_crossterm::crossterm::event::Event;
     use std::marker::PhantomData;
     use unic_ucd::CanonicalCombiningClass;
     use unicode_width::UnicodeWidthChar;

@@ -167,7 +167,7 @@ pub struct LifeConfig {}
 /// Application event.
 #[derive(Debug)]
 pub enum LifeEvent {
-    Event(crossterm::event::Event),
+    Event(ratatui_crossterm::crossterm::event::Event),
     Tick,
     Message(String),
     Status(usize, String),
@@ -181,8 +181,8 @@ impl TryFrom<(&WindowEvent, &WindowEventState)> for LifeEvent {
     }
 }
 
-impl From<crossterm::event::Event> for LifeEvent {
-    fn from(value: crossterm::event::Event) -> Self {
+impl From<ratatui_crossterm::crossterm::event::Event> for LifeEvent {
+    fn from(value: ratatui_crossterm::crossterm::event::Event) -> Self {
         Self::Event(value)
     }
 }
