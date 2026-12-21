@@ -1,6 +1,6 @@
 [package]
 name = "rat-salsa-wgpu"
-version = "2.0.0"
+version = "2.0.1"
 authors = ["thscharler <thscharler@gmail.com>"]
 edition = "2024"
 description = "ratatui + wgpu + winit event-loop and widgets"
@@ -13,15 +13,6 @@ exclude = [".idea/*", ".gitignore", "NotoColorEmoji-Regular.ttf",
     "NotoEmoji-Bold.ttf", "NotoEmoji-Regular.ttf",
     "Symbola.ttf", "files.gif", "mdedit.gif"
 ]
-
-[lints.clippy]
-result_unit_err = "allow"
-type_complexity = "allow"
-large_enum_variant = "allow"
-collapsible_else_if = "allow"
-collapsible_if = "allow"
-if_same_then_else = "allow"
-comparison_chain = "allow"
 
 [features]
 default = []
@@ -140,3 +131,14 @@ required-features = ["fallback_font"]
 name = "uni_blocks"
 path = "utils/uni_blocks.rs"
 required-features = ["fallback_font"]
+
+
+[lints.clippy]
+result_unit_err = "allow"
+type_complexity = "allow"
+large_enum_variant = "allow"
+collapsible_else_if = "allow"
+collapsible_if = "allow"
+if_same_then_else = "allow"
+comparison_chain = "allow"
+question_mark = "allow"
