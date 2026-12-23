@@ -21,7 +21,6 @@ use ratatui_core::widgets::Widget;
 use std::fs;
 use std::path::PathBuf;
 use unicode_segmentation::UnicodeSegmentation;
-use unicode_width::UnicodeWidthStr;
 use winit::event::WindowEvent;
 
 // static SAMPLES: &[&str] = &["Hello World! مرحبا بالعالم 0123456789000000000"];
@@ -174,7 +173,7 @@ pub fn render(
 
     let cx = ctx.samples[state.sample_idx]
         .graphemes(true)
-        .map(|v| v.width() as u16)
+        .map(|v| unicode_display_width::width(v) as u16)
         .take(state.cursor)
         .sum::<u16>();
     ctx.set_screen_cursor(Some((2 + cx, 1)));

@@ -36,12 +36,11 @@ fallback_symbol_font = ["rat-wgpu/fallback_symbol_font"]
 crossbeam = "0.8"
 fontdb = "0.24"
 log = "0.4"
+ratatui-core = { version = "0.1" }
+ratatui-crossterm = { version = "0.1" }
 tokio = { version = "1.42", features = ["rt", "rt-multi-thread", "sync", "time"], optional = true }
 try_as_traits = "0.1"
 winit = "0.30"
-
-ratatui-core = { version = "0.1" }
-ratatui-crossterm = { version = "0.1" }
 
 rat-event = { version = "3.0" }
 rat-focus = { version = "3.0" }
@@ -67,7 +66,7 @@ sysinfo = "0.40"
 unic-ucd = "0.9"
 unicode-script = "0.5"
 unicode-segmentation = "1.11"
-unicode-width = "0.2.0"
+unicode-display-width = "0.3"
 
 [[example]]
 name = "filesg"
